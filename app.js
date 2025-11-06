@@ -1,3 +1,4 @@
+// ================== 🔥 FIREBASE CONFIG & INIT ==================
 const firebaseConfig = {
   apiKey: "AIzaSyBb_w5L4Z3s98f74Yt4ioghX3jVdenrxNI",
   authDomain: "quiz-mern.firebaseapp.com",
@@ -5,286 +6,201 @@ const firebaseConfig = {
   storageBucket: "quiz-mern.firebasestorage.app",
   messagingSenderId: "432444234879",
   appId: "1:432444234879:web:e7634223fb165c609cf34a",
-  measurementId: "G-BPTG3DV1KB"
+  measurementId: "G-BPTG3DV1KB",
+  databaseURL: "https://quiz-mern-default-rtdb.firebaseio.com"
 };
 
-// Initialize Firebase
 var app = firebase.initializeApp(firebaseConfig);
 var database = firebase.database();
 
+// ================== 🔗 DATABASE REFERENCES ==================
+const questionsRef = database.ref("quizData/questions");
+const resultsRef = database.ref("quizData/results");
 
-// Quiz Data - Questions based on HTML, CSS, and JavaScript
-        const questions = [
-            {
-                question: "Which tag is used to link an external CSS file in HTML?",
-                options: ["<style>", "<script>", "<link>", "<css>"],
-                answer: "<link>"
-            },
-            {
-                question: "What does the `<!DOCTYPE html>` declaration indicate in HTML?",
-                options: ["Browser version", "Document type", "Scripting language", "HTML version"],
-                answer: "Document type"
-            },
-            {
-                question: "Which CSS property is used to change the background color of an element?",
-                options: ["color", "bg-color", "background-color", "text-color"],
-                answer: "background-color"
-            },
-            {
-                question: "What are the main components of the CSS Box Model?",
-                options: ["Height, Width, Depth", "Content, Padding, Border, Margin", "Font, Size, Color, Weight", "Top, Right, Bottom, Left"],
-                answer: "Content, Padding, Border, Margin"
-            },
-            {
-                question: "Which keyword is most commonly used to declare variables in Modern JavaScript (ES6+)?",
-                options: ["var", "set", "const", "let's"],
-                answer: "const"
-            },
-            {
-                question: "Which method is used to add a new item to the end of an array in JavaScript?",
-                options: ["append()", "add()", "push()", "insertLast()"],
-                answer: "push()"
-            },
-            {
-                question: "Which HTML tag is used to define an input field (like a text box)?",
-                options: ["<text>", "<field>", "<input>", "<data>"],
-                answer: "<input>"
-            },
-            {
-                question: "How do you select the element with the ID 'header' in CSS?",
-                options: [".header", "header", "#header", "*header"],
-                answer: "#header"
-            },
-            {
-                question: "What is the result (type) of `typeof null` in JavaScript?",
-                options: ["null", "undefined", "object", "number"],
-                answer: "object"
-            },
-            {
-                question: "What does AJAX stand for?",
-                options: ["Advanced JavaScript and XML", "Asynchronous JavaScript and XML", "All Java and XML", "Asynchronous JSON and XML"],
-                answer: "Asynchronous JavaScript and XML"
-            }
-        ];
+// ================== 🧠 QUIZ VARIABLES ==================
+let questions = [];
+let currentQuestionIndex = 0;
+let score = 0;
+let isAnswerLocked = false;
+let timerInterval = null;
+const TIME_PER_QUESTION = 60;
+let timeLeft = TIME_PER_QUESTION;
 
-        // State variables
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let isAnswerLocked = false;
-        
-        // Timer Variables
-        let timerInterval = null;
-        const TIME_PER_QUESTION = 60; // 60 seconds (1 minute)
-        let timeLeft = TIME_PER_QUESTION;
+// ================== 🎯 DOM ELEMENTS ==================
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const nextButton = document.getElementById('next-btn');
+const feedbackElement = document.getElementById('feedback');
+const resultScreen = document.getElementById('result-screen');
+const questionScreen = document.getElementById('question-screen');
+const finalScoreElement = document.getElementById('final-score');
+const restartButton = document.getElementById('restart-btn');
+const questionCounter = document.getElementById('question-counter');
+const timerDisplay = document.getElementById('timer-display');
 
-        // DOM Elements
-        const questionText = document.getElementById('question-text');
-        const optionsContainer = document.getElementById('options-container');
-        const nextButton = document.getElementById('next-btn');
-        const feedbackElement = document.getElementById('feedback');
-        const resultScreen = document.getElementById('result-screen');
-        const questionScreen = document.getElementById('question-screen');
-        const finalScoreElement = document.getElementById('final-score');
-        const restartButton = document.getElementById('restart-btn');
-        const questionCounter = document.getElementById('question-counter');
-        const timerDisplay = document.getElementById('timer-display'); // New timer element
+// ================== ⚡ LOAD QUESTIONS WITH AUTO-SEED ==================
+function loadQuestionsFromFirebase() {
+  questionsRef.once('value')
+    .then(snapshot => {
+      const data = snapshot.val();
+      if (data) {
+        questions = Object.values(data);
+        startQuiz();
+      } else {
+        console.log("No questions found. Adding default questions...");
+        seedDefaultQuestions();
+      }
+    })
+    .catch(error => console.error("Error loading questions:", error));
+}
 
-        // Initial setup on window load
-        window.onload = startQuiz;
+function seedDefaultQuestions() {
+  const defaultQuestions = [
+    { question: "Which tag is used to link an external CSS file?", options: ["<style>", "<script>", "<link>", "<css>"], answer: "<link>" },
+    { question: "What does <!DOCTYPE html> indicate?", options: ["Browser version", "Document type", "HTML version", "CSS version"], answer: "Document type" },
+    { question: "Which CSS property is used to change the background color of an element?", options: ["color", "bg-color", "background-color", "text-color"], answer: "background-color" },
+    { question: "Which method adds a new item to the end of an array in JavaScript?", options: ["append()", "add()", "push()", "insertLast()"], answer: "push()" },
+    { question: "Which HTML element defines the title of a document?", options: ["<head>", "<title>", "<meta>", "<header>"], answer: "<title>" },
+    { question: "Which operator is used for strict equality in JavaScript?", options: ["==", "===", "=", "!="], answer: "===" },
+    { question: "Which CSS property changes the font size?", options: ["font-style", "font-size", "text-size", "font-weight"], answer: "font-size" },
+    { question: "Which HTML attribute specifies an image source?", options: ["src", "href", "img", "link"], answer: "src" },
+    { question: "What is the output of: console.log(typeof null)?", options: ["object", "null", "undefined", "number"], answer: "object" },
+    { question: "Which JavaScript function parses a string to an integer?", options: ["parseInt()", "toInteger()", "Number()", "parseNumber()"], answer: "parseInt()" }
+  ];
 
-        // Function to clear the timer interval
-        function clearTimer() {
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
-        }
+  // Wait for all pushes before starting quiz
+  const pushPromises = defaultQuestions.map(q => questionsRef.push(q));
+  Promise.all(pushPromises)
+    .then(() => loadQuestionsFromFirebase())
+    .catch(err => console.error("Error seeding questions:", err));
+}
 
-        // Function to handle what happens when the timer runs out
-        function handleTimerExpiry() {
-            // Lock the answer selection
-            isAnswerLocked = true;
-            feedbackElement.textContent = "⌛ Time's up! The answer is marked as incorrect.";
-            
-            // Highlight the correct answer for the user to see
-            const currentQuestion = questions[currentQuestionIndex];
-            Array.from(optionsContainer.children).forEach(button => {
-                button.disabled = true;
-                if (button.textContent === currentQuestion.answer) {
-                    button.classList.add('correct');
-                }
-            });
-            
-            // Enable next button
-            nextButton.disabled = false;
-            nextButton.style.opacity = '1';
-            nextButton.style.cursor = 'pointer';
+// ================== 🕒 TIMER FUNCTIONS ==================
+function clearTimer() { if (timerInterval) clearInterval(timerInterval); }
 
-            // Automatically proceed to the next question after a brief delay for feedback
-            setTimeout(() => {
-                // If the user clicks Next before the timeout, this action won't occur
-                if (isAnswerLocked) {
-                    nextButton.click();
-                }
-            }, 2000);
-        }
+function startTimer() {
+  clearTimer();
+  timeLeft = TIME_PER_QUESTION;
+  timerDisplay.textContent = `${timeLeft}s`;
 
-        // Function to start the countdown timer
-        function startTimer() {
-            clearTimer(); // Clear any previous timer
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerDisplay.textContent = `${timeLeft}s`;
 
-            timeLeft = TIME_PER_QUESTION;
-            timerDisplay.textContent = `${timeLeft}s`;
-            timerDisplay.style.color = '#8b5cf6'; // Initial timer color (Purple)
-            timerDisplay.style.borderColor = '#8b5cf6';
-            timerDisplay.style.backgroundColor = '#f3f4f6'; // Light gray background
-            
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                timerDisplay.textContent = `${timeLeft}s`;
+    if (timeLeft <= 10) timerDisplay.style.color = '#dc2626';
+    if (timeLeft <= 0) {
+      clearTimer();
+      handleTimerExpiry();
+    }
+  }, 1000);
+}
 
-                // Change color when time is running low
-                if (timeLeft <= 10) {
-                    timerDisplay.style.color = '#dc2626'; // Red
-                    timerDisplay.style.borderColor = '#dc2626';
-                    timerDisplay.style.backgroundColor = '#fee2e2'; // Light Red Background
-                }
+function handleTimerExpiry() {
+  isAnswerLocked = true;
+  feedbackElement.textContent = "⌛ Time's up!";
 
-                if (timeLeft <= 0) {
-                    clearTimer();
-                    handleTimerExpiry(); 
-                }
-            }, 1000);
-        }
+  const currentQuestion = questions[currentQuestionIndex];
+  Array.from(optionsContainer.children).forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === currentQuestion.answer) btn.classList.add('correct');
+  });
 
-        // Function to start or reset the quiz
-        function startQuiz() {
-            currentQuestionIndex = 0;
-            score = 0;
-            isAnswerLocked = false;
-            clearTimer(); // Ensure no lingering timer
-            
-            // UI setup
-            resultScreen.classList.add('hidden');
-            questionScreen.classList.remove('hidden');
-            nextButton.textContent = 'Next Question';
-            
-            displayQuestion();
-        }
+  nextButton.disabled = false;
+  nextButton.style.opacity = '1';
+  nextButton.style.cursor = 'pointer';
 
-        // Function to display the current question
-        function displayQuestion() {
-            // Clear previous content
-            optionsContainer.innerHTML = '';
-            feedbackElement.textContent = '';
-            isAnswerLocked = false;
-            
-            // Disable and style the Next button initially
-            nextButton.disabled = true;
-            nextButton.style.opacity = '0.5';
-            nextButton.style.cursor = 'not-allowed';
+  setTimeout(() => { if (isAnswerLocked) nextButton.click(); }, 2000);
+}
 
-            const currentQuestion = questions[currentQuestionIndex];
-            
-            // Update question text and counter
-            questionText.textContent = currentQuestion.question;
-            questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${questions.length}`;
+// ================== 🚀 QUIZ FUNCTIONS ==================
+function startQuiz() {
+  currentQuestionIndex = 0;
+  score = 0;
+  isAnswerLocked = false;
+  clearTimer();
+  resultScreen.classList.add('hidden');
+  questionScreen.classList.remove('hidden');
+  nextButton.textContent = 'Next Question';
+  displayQuestion();
+}
 
-            // START THE TIMER for the new question
-            startTimer();
+function displayQuestion() {
+  optionsContainer.innerHTML = '';
+  feedbackElement.textContent = '';
+  isAnswerLocked = false;
 
-            // Create buttons for options
-            currentQuestion.options.forEach(option => {
-                const button = document.createElement('button');
-                button.textContent = option;
-                // Add the base custom class
-                button.classList.add('option-btn');
-                
-                // Attach the click event listener
-                button.addEventListener('click', () => selectAnswer(button, option, currentQuestion.answer));
-                
-                optionsContainer.appendChild(button);
-            });
-        }
+  nextButton.disabled = true;
+  nextButton.style.opacity = '0.5';
+  nextButton.style.cursor = 'not-allowed';
 
-        // Function to handle answer selection
-        function selectAnswer(selectedButton, selectedAnswer, correctAnswer) {
-            if (isAnswerLocked) return; // Stop multiple selections
-            isAnswerLocked = true;
-            
-            // CLEAR THE TIMER as the user has answered
-            clearTimer();
+  const currentQuestion = questions[currentQuestionIndex];
+  questionText.textContent = currentQuestion.question;
+  questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${questions.length}`;
 
-            const isCorrect = selectedAnswer === correctAnswer;
+  startTimer();
 
-            // Apply styling based on correctness
-            if (isCorrect) {
-                selectedButton.classList.add('correct');
-                feedbackElement.textContent = "✅ Correct Answer!";
-                score++;
-            } else {
-                selectedButton.classList.add('wrong');
-                feedbackElement.textContent = "❌ Wrong Answer.";
-                
-                // Highlight the correct answer
-                Array.from(optionsContainer.children).forEach(button => {
-                    if (button.textContent === correctAnswer) {
-                        button.classList.add('correct');
-                    }
-                });
-            }
+  currentQuestion.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.textContent = opt;
+    btn.classList.add('option-btn');
+    btn.addEventListener('click', () => selectAnswer(btn, opt, currentQuestion.answer));
+    optionsContainer.appendChild(btn);
+  });
+}
 
-            // Disable all buttons after selection and remove hover effects
-            Array.from(optionsContainer.children).forEach(button => {
-                button.disabled = true;
-            });
+function selectAnswer(selectedButton, selectedAnswer, correctAnswer) {
+  if (isAnswerLocked) return;
+  isAnswerLocked = true;
+  clearTimer();
 
-            // Enable next button and adjust styling
-            nextButton.disabled = false;
-            nextButton.style.opacity = '1';
-            nextButton.style.cursor = 'pointer';
+  if (selectedAnswer === correctAnswer) {
+    selectedButton.classList.add('correct');
+    feedbackElement.textContent = "✅ Correct!";
+    score++;
+  } else {
+    selectedButton.classList.add('wrong');
+    feedbackElement.textContent = "❌ Wrong!";
+    Array.from(optionsContainer.children).forEach(btn => {
+      if (btn.textContent === correctAnswer) btn.classList.add('correct');
+    });
+  }
 
-            // Change button text if it's the last question
-            if (currentQuestionIndex === questions.length - 1) {
-                nextButton.textContent = 'View Results';
-            }
-        }
+  Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
+  nextButton.disabled = false;
+  nextButton.style.opacity = '1';
+  nextButton.style.cursor = 'pointer';
+  if (currentQuestionIndex === questions.length - 1) nextButton.textContent = 'View Results';
+}
 
-        // Event listener for the Next button
-        nextButton.addEventListener('click', () => {
-            currentQuestionIndex++;
-            clearTimer(); // Just in case, clear timer before moving
+nextButton.addEventListener('click', () => {
+  currentQuestionIndex++;
+  clearTimer();
+  if (currentQuestionIndex < questions.length) displayQuestion();
+  else showResult();
+});
 
-            if (currentQuestionIndex < questions.length) {
-                displayQuestion(); // Load next question
-            } else {
-                showResult(); // End of quiz
-            }
-        });
-        
-        // Event listener for the Restart button
-        restartButton.addEventListener('click', startQuiz);
+restartButton.addEventListener('click', loadQuestionsFromFirebase);
 
-        // Function to show final results
-        function showResult() {
-            clearTimer(); // Ensure timer is stopped
-            questionScreen.classList.add('hidden');
-            resultScreen.classList.remove('hidden');
+// ================== 🧾 SHOW RESULTS ==================
+function showResult() {
+  clearTimer();
+  questionScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
 
-            const totalQuestions = questions.length;
-            const percentage = ((score / totalQuestions) * 100).toFixed(0);
+  const total = questions.length;
+  const percentage = ((score / total) * 100).toFixed(0);
 
-            let message = '';
-            if (percentage === "100") {
-                message = "Excellent! You achieved a perfect score! 🏆";
-            } else if (percentage >= "80") {
-                message = "Great job! Your Web Tech knowledge is strong. 👍";
-            } else if (percentage >= "50") {
-                message = "Not bad, but there's room for improvement. 🤔";
-            } else {
-                message = "Don't give up! Try again next time. 🤓";
-            }
+  let msg = '';
+  if (percentage == 100) msg = "Excellent! 🏆";
+  else if (percentage >= 80) msg = "Great job! 👍";
+  else if (percentage >= 50) msg = "Keep practicing! 🤔";
+  else msg = "Don't give up! 🤓";
 
-            // Use the custom class for the score number display
-            finalScoreElement.innerHTML = `Your final score is: <span class="final-score-number">${score} / ${totalQuestions}</span><br>${message}`;
-        }
+  finalScoreElement.innerHTML = `Your final score: <span class="final-score-number">${score} / ${total}</span><br>${msg}`;
+
+  const newResultRef = resultsRef.push();
+  newResultRef.set({ score, total, percentage, date: new Date().toISOString() });
+}
+
+// ================== 🚀 START APP ==================
+window.onload = loadQuestionsFromFirebase;
