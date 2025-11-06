@@ -1,7 +1,7 @@
 body {
     font-family: 'Inter', sans-serif;
-    /* New Theme: Dark Blue/Purple Gradient Background */
-    background: linear-gradient(135deg, #1c2841 0%, #350b4f 100%);
+    
+    background: linear-gradient(135deg, rgb(28, 40, 65) 0%, rgb(53, 11, 79) 100%);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -11,28 +11,28 @@ body {
     box-sizing: border-box;
 }
 
-/* Quiz Container */
+
 .quiz-container {
     max-width: 600px;
     width: 100%;
     background-color: #fcfcfc;
-    /* Slightly off-white for contrast */
+  
     padding: 24px;
     border-radius: 24px;
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
-    /* Stronger shadow for pop */
+    
 }
 
-/* Quiz Title */
+
 .quiz-title {
     font-size: 2.25rem;
     font-weight: 800;
-    color: #1f2937;
+    color: rgb(31, 41, 55);
     margin-bottom: 16px;
     text-align: center;
 }
 
-/* Question Area and Header for Timer/Counter */
+
 .question-area {
     margin-bottom: 24px;
 }
@@ -50,18 +50,18 @@ body {
     color: #6b7280;
 }
 
-/* Timer Display Style - UPDATED COLOR */
+
 #timer-display {
     font-size: 1.5rem;
     font-weight: 700;
     color: #8b5cf6;
-    /* Vibrant Purple */
+   
     padding: 5px 10px;
     border: 2px solid #8b5cf6;
     border-radius: 8px;
     transition: all 0.3s ease;
     background-color: #f3f4f6;
-    /* Light gray background for contrast */
+   
 }
 
 .question-text {
@@ -71,60 +71,60 @@ body {
     line-height: 1.625;
 }
 
-/* Options Container */
+
 .options-container {
     display: grid;
     gap: 8px;
 }
 
-/* Option Button */
+
 .option-btn {
     width: 100%;
     padding: 12px;
     margin: 8px 0;
     text-align: left;
     border-radius: 12px;
-    border: 1px solid #d1d5db;
+    border: 1px solid rgb(209, 213, 219);
     transition: all 0.3s ease-in-out;
     font-weight: 500;
-    background-color: #ffffff;
-    color: #374151;
+    background-color: rgb(255, 255, 255);
+    color: rgb(55, 65, 81);
     cursor: pointer;
 }
 
-/* Option Button Hover - UPDATED COLOR */
+
 .option-btn:hover:not(:disabled) {
-    background-color: #ede9fe;
-    /* Lightest Purple */
-    border-color: #a78bfa;
-    /* Medium Purple */
+    background-color: rgb(237, 233, 254);
+   
+    border-color: rgb(167, 139, 250);
+
     transform: scale(1.01);
 }
 
-/* Correct/Wrong Feedback */
+
 .correct {
-    background-color: #10b981 !important;
-    /* Green */
+    background-color: rgb(16, 185, 129) !important;
+  
     color: white !important;
-    border-color: #047857 !important;
+    border-color: rgb(4, 120, 87) !important;
     font-weight: 700 !important;
 }
 
 .wrong {
-    background-color: #ef4444 !important;
-    /* Red */
+    background-color: rgb(239, 68, 68) !important;
+
     color: white !important;
-    border-color: #b91c1c !important;
+    border-color: rgb(185, 28, 28) !important;
     font-weight: 700 !important;
 }
 
-/* Disabled Button Style */
+
 .option-btn:disabled {
     opacity: 0.7;
     cursor: not-allowed;
 }
 
-/* Next/Action Button - UPDATED COLOR */
+
 .action-btn-group {
     display: flex;
     justify-content: flex-end;
@@ -132,8 +132,7 @@ body {
 }
 
 #next-btn {
-    background-color: #6366f1;
-    /* Indigo 500 - Primary Color */
+    background-color: rgb(99, 102, 241);
     color: white;
     font-weight: 600;
     padding: 12px 24px;
@@ -143,8 +142,8 @@ body {
 }
 
 #next-btn:not(:disabled):hover {
-    background-color: #4f46e5;
-    /* Indigo 600 - Darker Hover */
+    background-color: rgb(79, 70, 229);
+
 }
 
 #next-btn[disabled] {
@@ -152,7 +151,7 @@ body {
     cursor: not-allowed;
 }
 
-/* Feedback Text */
+
 #feedback {
     margin-top: 16px;
     text-align: center;
@@ -161,39 +160,37 @@ body {
     min-height: 24px;
 }
 
-/* Result Screen */
+
 #result-screen {
     text-align: center;
     padding: 32px;
 }
 
-/* Result Title - UPDATED COLOR */
 .result-title {
     font-size: 1.875rem;
     font-weight: 700;
-    color: #6366f1;
-    /* Indigo 500 */
+    color: rgb(99, 102, 241);
+
     margin-bottom: 16px;
 }
 
 #final-score {
     font-size: 1.25rem;
-    color: #374151;
+    color: rgb(55, 65, 81);
     margin-bottom: 24px;
 }
 
-/* Final Score Number - UPDATED COLOR */
+
 .final-score-number {
     font-size: 1.875rem;
     font-weight: 800;
-    color: #6366f1;
-    /* Indigo 500 */
+    color: rgb(99, 102, 241);
+ 
 }
 
-/* Restart Button - UPDATED COLOR */
 #restart-btn {
-    background-color: #6366f1;
-    /* Indigo 500 */
+    background-color: rgb(99, 102, 241);
+
     color: white;
     font-weight: 600;
     padding: 12px 24px;
@@ -204,11 +201,10 @@ body {
 }
 
 #restart-btn:hover {
-    background-color: #4f46e5;
-    /* Indigo 600 */
+    background-color: rgb(79, 70, 229);
+   
 }
 
-/* Utility class to hide elements */
 .hidden {
     display: none;
 }

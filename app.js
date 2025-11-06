@@ -1,4 +1,4 @@
-// ================== 🔥 FIREBASE CONFIG & INIT ==================
+// -------------- firebase initialization and setup--------------------------
 const firebaseConfig = {
   apiKey: "AIzaSyBb_w5L4Z3s98f74Yt4ioghX3jVdenrxNI",
   authDomain: "quiz-mern.firebaseapp.com",
@@ -13,11 +13,11 @@ const firebaseConfig = {
 var app = firebase.initializeApp(firebaseConfig);
 var database = firebase.database();
 
-// ================== 🔗 DATABASE REFERENCES ==================
+// ----------------------- Database refrences------------------
 const questionsRef = database.ref("quizData/questions");
 const resultsRef = database.ref("quizData/results");
 
-// ================== 🧠 QUIZ VARIABLES ==================
+// --------------------- Quiz variables-----------------------
 let questions = [];
 let currentQuestionIndex = 0;
 let score = 0;
@@ -26,7 +26,7 @@ let timerInterval = null;
 const TIME_PER_QUESTION = 60;
 let timeLeft = TIME_PER_QUESTION;
 
-// ================== 🎯 DOM ELEMENTS ==================
+// ---------------------- DOM elements-------------------
 const questionText = document.getElementById('question-text');
 const optionsContainer = document.getElementById('options-container');
 const nextButton = document.getElementById('next-btn');
@@ -38,7 +38,7 @@ const restartButton = document.getElementById('restart-btn');
 const questionCounter = document.getElementById('question-counter');
 const timerDisplay = document.getElementById('timer-display');
 
-// ================== ⚡ LOAD QUESTIONS WITH AUTO-SEED ==================
+// ------------------------ load question with auto seed-----------------------
 function loadQuestionsFromFirebase() {
   questionsRef.once('value')
     .then(snapshot => {
@@ -75,7 +75,7 @@ function seedDefaultQuestions() {
     .catch(err => console.error("Error seeding questions:", err));
 }
 
-// ================== 🕒 TIMER FUNCTIONS ==================
+// ------------------------ Timer functions---------------------
 function clearTimer() { if (timerInterval) clearInterval(timerInterval); }
 
 function startTimer() {
@@ -87,7 +87,7 @@ function startTimer() {
     timeLeft--;
     timerDisplay.textContent = `${timeLeft}s`;
 
-    if (timeLeft <= 10) timerDisplay.style.color = '#dc2626';
+    if (timeLeft <= 10) timerDisplay.style.color = 'rgba(220, 38, 38, 1)';
     if (timeLeft <= 0) {
       clearTimer();
       handleTimerExpiry();
@@ -97,7 +97,7 @@ function startTimer() {
 
 function handleTimerExpiry() {
   isAnswerLocked = true;
-  feedbackElement.textContent = "⌛ Time's up!";
+  feedbackElement.textContent = "Time's up!";
 
   const currentQuestion = questions[currentQuestionIndex];
   Array.from(optionsContainer.children).forEach(btn => {
@@ -112,7 +112,7 @@ function handleTimerExpiry() {
   setTimeout(() => { if (isAnswerLocked) nextButton.click(); }, 2000);
 }
 
-// ================== 🚀 QUIZ FUNCTIONS ==================
+// ================== QUIZ FUNCTIONS ==================
 function startQuiz() {
   currentQuestionIndex = 0;
   score = 0;
@@ -155,11 +155,11 @@ function selectAnswer(selectedButton, selectedAnswer, correctAnswer) {
 
   if (selectedAnswer === correctAnswer) {
     selectedButton.classList.add('correct');
-    feedbackElement.textContent = "✅ Correct!";
+    feedbackElement.textContent = "Correct!";
     score++;
   } else {
     selectedButton.classList.add('wrong');
-    feedbackElement.textContent = "❌ Wrong!";
+    feedbackElement.textContent = "Wrong!";
     Array.from(optionsContainer.children).forEach(btn => {
       if (btn.textContent === correctAnswer) btn.classList.add('correct');
     });
@@ -181,7 +181,7 @@ nextButton.addEventListener('click', () => {
 
 restartButton.addEventListener('click', loadQuestionsFromFirebase);
 
-// ================== 🧾 SHOW RESULTS ==================
+// ----------------------- show results -----------------------------
 function showResult() {
   clearTimer();
   questionScreen.classList.add('hidden');
@@ -191,10 +191,10 @@ function showResult() {
   const percentage = ((score / total) * 100).toFixed(0);
 
   let msg = '';
-  if (percentage == 100) msg = "Excellent! 🏆";
-  else if (percentage >= 80) msg = "Great job! 👍";
-  else if (percentage >= 50) msg = "Keep practicing! 🤔";
-  else msg = "Don't give up! 🤓";
+  if (percentage == 100) msg = "Excellent!";
+  else if (percentage >= 80) msg = "Great job!";
+  else if (percentage >= 50) msg = "Keep practicing!";
+  else msg = "Don't give up!";
 
   finalScoreElement.innerHTML = `Your final score: <span class="final-score-number">${score} / ${total}</span><br>${msg}`;
 
@@ -202,5 +202,5 @@ function showResult() {
   newResultRef.set({ score, total, percentage, date: new Date().toISOString() });
 }
 
-// ================== 🚀 START APP ==================
+// --------------------- start app-------------------------
 window.onload = loadQuestionsFromFirebase;
