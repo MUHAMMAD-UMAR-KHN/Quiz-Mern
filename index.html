@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Tech Quiz Challenge</title>
+   <link rel="stylesheet" href="style.css">
+   <script src="https://www.gstatic.com/firebasejs/8.3.3/firebase-app.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/8.3.3/firebase-database.js"></script>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1 class="quiz-title">Web Tech Quiz Challenge</h1>
+        <div id="quiz-area">
+            
+            <!-- Result section (initially hidden) -->
+            <div id="result-screen" class="hidden">
+                <h2 class="result-title">Quiz Finished! 🎉</h2>
+                <p id="final-score"></p>
+                <button id="restart-btn">
+                    Restart Quiz
+                </button>
+            </div>
+
+            <!-- Quiz main screen (initially visible) -->
+            <div id="question-screen">
+                <div class="question-area">
+                    <div class="question-header">
+                        <p id="question-counter" class="question-counter">Question 1 / 10</p>
+                        <!-- Timer Display -->
+                        <div id="timer-display">60s</div>
+                    </div>
+                    <h2 id="question-text" class="question-text">Question will appear here...</h2>
+                </div>
+                
+                <div id="options-container" class="options-container">
+                    <!-- Option buttons will be injected here -->
+                </div>
+
+                <div class="action-btn-group">
+                    <button id="next-btn" disabled>
+                        Next Question
+                    </button>
+                </div>
+
+                <div id="feedback">
+                    <!-- Feedback (Correct/Wrong) will appear here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
